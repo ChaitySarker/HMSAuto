@@ -184,7 +184,7 @@ export class PatientPage {
     await modalTitle.waitFor({ state: 'hidden', timeout: 10000 });
 }
 
-    async addVisit(patient: PatientData) {
+    async addVisit(patient: PatientData): Promise<void> {
     // Open Patient Visit tab
     await this.page.click("//a[normalize-space()='Patient Visit']");
 
