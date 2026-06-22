@@ -8,6 +8,29 @@ export class PatientPage {
         this.page = page;
     }
 
+     async openPatientCreatePage() {
+        await this.page.waitForLoadState('domcontentloaded');
+        await this.page.locator(".loadingoverlay")
+            .waitFor({ state: 'hidden', timeout: 20000 })
+            .catch(() => { });
+        await this.page.locator(".nav-link.Patient.has-treeview").click();
+        await this.page.waitForTimeout(500);
+        const patientList = this.page.locator("//a[@data-menu-id='152']");
+        await patientList.waitFor({ state: 'visible', timeout: 10000 });
+        await patientList.click({ force: true });
+        await this.page.waitForLoadState('domcontentloaded');
+        await this.page.locator("button[title='Add New']")
+            .waitFor({ state: 'visible', timeout: 20000 });
+        await this.page.locator("button[title='Add New']").click();
+        await this.page.waitForSelector("#FirstName", { timeout: 15000 });
+        await this.page.waitForFunction(() => {
+            const w = (window as any);
+            if (!w.$) return false;
+            const widget = w.$('#GenderId').data('kendoMultiColumnComboBox') || w.$('#GenderId').data('kendoComboBox');
+            return !!widget;
+        }, { timeout: 15000 }).catch(() => { });
+    }
+
     // ---------------- Patient Creation ----------------
     async createPatient(patient: PatientData) {
         await this.page.fill('#FirstName', patient.firstName);
